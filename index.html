@@ -2,12 +2,12 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<title>Terrengløp i Europa 2027</title>
-<meta name="description" content="App for å finne terrengløp fra 20 km og oppover i Europa i 2027, fra Alpene og Norge til Kanariøyene. Filtrer løp på område, måned, distanse, etappeløp over flere dager, land, flyplass og reisetid, se priser og startsteder på et kart og om det er ledig plass, merk favoritter og stem på løp sammen med venner. Gul som et fjellskilt, med fjelltopper som viser antall løp per måned. Ligner en løpskalender eller terminliste for ultraløp.">
+<title>Løp i Europa 2027</title>
+<meta name="description" content="App for å finne løp i 2027: norske løp fra 5 km på asfalt og i terreng, backyard ultra, asfaltløp fra 19 km og terrengløp fra 20 km i resten av Europa. Filtrer på underlag, type løp, distanse, måned, land, fylke, flyplass og reisetid, se priser og startsteder på et kart og om det er ledig plass, merk favoritter og stem på løp sammen med venner. Gul som et fjellskilt, med fjelltopper som viser antall løp per måned. Ligner en løpskalender eller terminliste for halvmaraton, maraton og ultraløp.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111616);--ink:light-dark(#14211f,#eef2f0);--mut:light-dark(#53625f,#a3b1ad);--line:light-dark(#d5dcda,#2f3a38);--soft:light-dark(#f2f4f3,#1b2423);--red:light-dark(#c1121f,#ff6b6b);--sign:#ffce00;--rock:#1f4246;--on:#14211f}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111616);--ink:light-dark(#14211f,#eef2f0);--mut:light-dark(#53625f,#a3b1ad);--line:light-dark(#d5dcda,#2f3a38);--soft:light-dark(#f2f4f3,#1b2423);--red:light-dark(#c1121f,#ff6b6b);--sign:#ffce00;--rock:#1f4246;--asf:#c2500a;--on:#14211f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -36,8 +36,8 @@ header p{margin:6px 0 0;font-size:17px;max-width:60ch}
 #peaks button:focus-visible{outline-offset:-4px}
 </style>
 <header>
-<div class="w"><h1>Terrengløp i Europa <span id="aarstall">2027</span></h1>
-<p><span id="tot">Terrengløp fra 20 km i hele Europa.</span> Trykk på en topp for å se løpene den måneden.</p></div>
+<div class="w"><h1>Løp i Europa <span id="aarstall">2027</span></h1>
+<p><span id="tot">Terreng og asfalt i hele Europa.</span> Trykk på en topp for å se løpene den måneden.</p></div>
 <div class="w"><div id="peaks" role="group" aria-label="Antall løp per måned"></div></div>
 </header>
 
@@ -46,6 +46,7 @@ header p{margin:6px 0 0;font-size:17px;max-width:60ch}
 .f input[type=search],.f select{width:100%;height:46px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:6px;min-height:44px;padding:0 14px;font-weight:600}
+.chip .mk{margin-right:8px;vertical-align:-1px}.mk{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--rock);border:1.5px solid light-dark(#fff,#dfe7e4);box-shadow:0 0 0 1px light-dark(var(--rock),transparent);flex:none}.mk.a{border-radius:2px;background:var(--asf);box-shadow:0 0 0 1px light-dark(var(--asf),transparent)}
 .chip[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:var(--on)}
 .sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .sel label{font-size:14px;color:var(--mut)}
@@ -78,14 +79,17 @@ header p{margin:6px 0 0;font-size:17px;max-width:60ch}
 <main class="w">
 <section class="f" aria-label="Filtre">
 <input type="search" id="q" placeholder="Søk etter løp eller sted" aria-label="Søk etter løp eller sted">
+<div class="row" role="group" aria-label="Underlag"><button class="chip" data-u="terreng" aria-pressed="false"><i class="mk"></i>Terreng</button><button class="chip" data-u="asfalt" aria-pressed="false"><i class="mk a"></i>Asfalt</button></div>
 <div class="row" id="dist" role="group" aria-label="Distanse"></div>
 <div class="sel">
 <label id="aarfelt" hidden>År<select id="aar"><option value="">Alle år</option></select></label>
+<label>Type løp<select id="type"><option value="">Alle typer</option><option value="vanlig">Vanlige løp</option><option value="backyard">Backyard og frontyard</option><option value="runde">Rundeløp og tidsløp</option><option value="etappe">Etappeløp</option><option value="karusell">Karuseller</option><option value="hinder">Hinderløp</option></select></label>
 <label>Område<select id="omrade"><option value="">Hele Europa</option></select></label>
 <label>Land<select id="land"><option value="">Alle land</option></select></label>
+<label id="fylkefelt">Fylke<select id="fylke"><option value="">Hele Norge</option></select></label>
 <label>Flyplass<select id="fly"><option value="">Alle flyplasser</option></select></label>
 <label>Reise fra flyplass<select id="reise"><option value="">Uansett tid</option></select></label>
-<label>Sorter etter<select id="sort"><option value="dato">Dato</option><option value="navn">Navn</option><option value="koll">Kortest kollektivreise</option><option value="bil">Kortest biltur</option><option value="pris">Lavest anslått pris</option></select></label>
+<label>Sorter etter<select id="sort"><option value="dato">Dato</option><option value="navn">Navn</option><option value="kort">Korteste distanse</option><option value="lang">Lengste distanse</option><option value="sted">Land og sted</option><option value="koll">Kortest kollektivreise</option><option value="bil">Kortest biltur</option><option value="pris">Lavest anslått pris</option></select></label>
 <label>Anslått pris per person<select id="tak"><option value="">Uansett pris</option><option value="7500">Under 7 500 kr</option><option value="10000">Under 10 000 kr</option><option value="12500">Under 12 500 kr</option><option value="15000">Under 15 000 kr</option></select></label>
 <label>Rom i prisanslaget<select id="rom"><option value="2">Deler dobbeltrom</option><option value="1">Eget rom</option></select></label>
 <label>Netter i prisanslaget<select id="netter"><option value="2">2 netter</option><option value="3">3 netter</option><option value="4">4 netter</option><option value="5">5 netter</option><option value="7">7 netter</option></select></label>
@@ -111,6 +115,7 @@ header p{margin:6px 0 0;font-size:17px;max-width:60ch}
 .kost{margin:-3px 0 7px;font-size:15px}
 .pr{display:flex;flex-wrap:wrap;gap:0 18px;margin:-4px 0 6px;font-size:15px}.pr>*{display:inline-flex;align-items:center;min-height:36px}.pr a{font-weight:600}
 .pl.ledig i{background:#1b7a3d}.pl.faa i,.pl.delvis i{background:var(--sign);color:var(--on)}.pl.fullt i,.pl.stengt i{background:#c1121f}.pl.ukjent{color:var(--mut);font-weight:400}
+.ty{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-weight:600;font-size:15px;margin-right:14px}
 .km small{font-weight:400;font-size:14px}
 .star{width:48px;height:48px;border:0;background:none;padding:10px}
 .star svg{width:28px;height:28px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linejoin:round;display:block}
@@ -132,7 +137,10 @@ footer p{max-width:68ch;margin:0 0 10px}
 #kart .m{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;display:grid;place-items:center}
 #kart .m b{display:grid;place-items:center;min-width:18px;height:18px;border-radius:12px;background:var(--rock);color:#fff;border:2px solid #fff;font-size:14px;line-height:1;box-shadow:0 1px 3px #0006}
 #kart .m.f b{min-width:28px;height:28px;border-radius:16px;padding:0 5px;background:var(--sign);color:var(--on);border-color:var(--on)}
-#kart .m[aria-pressed=true] b{background:#c1121f;color:#fff;border-color:#fff}
+#kart .m.a b{background:var(--asf);border-radius:4px}#kart .m.f{--c:var(--rock)}#kart .m.f b{color:#fff;border-color:#fff;background:var(--rock)}#kart .m.f.a b{background:var(--asf);border-radius:6px}
+#kart .m.f.b b{color:#14211f;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(var(--asf) var(--d),var(--rock) 0) border-box;border:5px solid transparent;min-width:34px;height:34px;border-radius:17px}
+#kart .m[aria-pressed=true] b{outline:3px solid var(--sign);outline-offset:1px}
+#tegn{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font-size:15px}#tegn span{display:inline-flex;align-items:center;gap:7px}.mk.b{border-radius:50%;width:17px;height:17px;border:4px solid transparent;box-shadow:none;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(var(--asf) 50%,var(--rock) 0) border-box}
 #kart .m span{position:absolute;top:34px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 3px var(--bg);pointer-events:none}
 #kart .z{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:3}
 #kart .z button{width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:22px;font-weight:600;padding:0;display:grid;place-items:center}
@@ -144,15 +152,15 @@ footer p{max-width:68ch;margin:0 0 10px}
 </style>
 <section id="kartboks" aria-label="Kart over startsteder"><button class="chip" id="kvis" aria-expanded="true">Skjul kart</button>
 <div id="kinn" style="margin-top:8px"><div id="kart"><canvas></canvas><div id="km"></div><div class="z"><button id="kpl" aria-label="Zoom inn">+</button><button id="kmi" aria-label="Zoom ut">−</button><button id="khe" aria-label="Vis alle løp i kartet"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div><small>Kart: Natural Earth</small></div>
-<p id="kn" role="status"></p><ul id="kv"></ul></div></section>
-<div id="list"></div>
+<p id="tegn"><span><i class="mk"></i>Terreng</span><span><i class="mk a"></i>Asfalt</span><span><i class="mk b"></i>Begge deler på samme sted</span></p><p id="kn" role="status"></p><ul id="kv"></ul></div></section>
+<div id="list"></div><button class="chip" id="mer" hidden style="margin-top:18px"></button>
 <p id="empty" hidden>Ingen løp passer med disse valgene. Fjern et filter, eller trykk «Nullstill».</p>
 </main>
 <footer><div class="w"><p id="kjort"></p><p id="avlyst" hidden></p><p><strong>Sjekk alltid hos arrangøren før du bestiller.</strong> Løp merket «Dato ikke bekreftet» har bare en antatt måned, og flere distanser er avrundet eller fra tidligere utgaver.</p>
 <p>Markøren for ledig plass er en pekepinn fra siste sjekk. Plasser kan forsvinne raskt, så sjekk alltid påmeldingen hos arrangøren.</p>
-<p><strong>Anslått tur</strong> er et grovt overslag per person fra Oslo: fly med håndbagasje, overnatting, mat, lokal transport og startavgift. Overnatting og mat følger landets prisnivå for hotell og servering (Eurostat 2025), med norsk snittpris på hotellrom som utgangspunkt. Flypriser, matbudsjett og ukjente startavgifter er skjønn. Kjente fjellbyer i høysesongen kan koste klart mer. For etappeløp kan overnatting og mat være inkludert i avgiften.</p>
+<p><strong>Anslått tur</strong> vises for løp utenfor Norge og er et grovt overslag per person fra Oslo: fly med håndbagasje, overnatting, mat, lokal transport og startavgift. Overnatting og mat følger landets prisnivå for hotell og servering (Eurostat 2025), med norsk snittpris på hotellrom som utgangspunkt. Flypriser, matbudsjett og ukjente startavgifter er skjønn. Kjente fjellbyer i høysesongen kan koste klart mer. For etappeløp kan overnatting og mat være inkludert i avgiften.</p>
 <p>Startavgifter er fra siste sjekk og kan stige nærmere løpet; gebyrer kan komme i tillegg. Flypriser vises hos Kayak, ut dagen før og hjem dagen etter løpet.</p>
-<p>Reisetider er grove anslag fra flyplassen. Listen dekker ikke alle løp i Europa, men utvides jevnlig. Stigning er bare lagt inn der den er bekreftet. Løpene du merker, lagres bare i din egen nettleser.</p></div></footer>
+<p>Norske løp er i hovedsak hentet fra Kondis’ terminliste og norskekalendere.no, asfaltløp i Europa fra løpskalenderen til AIMS, og bakgårdsultra fra backyardultra.no, Backyard Ultra-kalenderen og running.life. Karuseller er slått sammen til én linje, mens rene stafetter, barneløp, løp under 5 km og ukentlige parkrun er utelatt. Datoer hentet fra kalendere er ikke sjekket hos hver arrangør. Reisetider er grove anslag fra flyplassen. Listen dekker ikke alle løp, men utvides jevnlig. Stigning er bare lagt inn der den er bekreftet. Løpene du merker, lagres bare i din egen nettleser.</p></div></footer>
 
 <script type="application/json" id="kopi">{"tid":"","stemmer":[]}</script>
 <script>
@@ -161,18 +169,19 @@ const U='Dato ikke bekreftet';
 // Fra 1. mars 2027 skjules løp dagen etter siste løpsdag (uten dato: etter månedens slutt)
 const naa=new Date(),rydd=naa>=new Date(2027,2,1);
 const passert=r=>{const m=r.maanedTil||r.maaned,d=r.til||r.fra,y=r.aar||2027;return naa>=(d?new Date(y,m-1,d+1):new Date(y,m,1))};
-const D=data.lop.filter(r=>!(rydd&&passert(r))).map(r=>({aar:2027,...r,m:r.maaned,m2:r.maanedTil||r.maaned,a:r.fra,b:r.til||r.fra,hm:r.hm||{},km:r.km||[],et:r.etapper||[]}));
+const D=data.lop.filter(r=>!(rydd&&passert(r))).map(r=>({aar:2027,merk:'',koll:'',bil:'',fly:'',type:'',dekke:'',underlag:'terreng',...r,m:r.maaned,m2:r.maanedTil||r.maaned,a:r.fra,b:r.til||r.fra,hm:r.hm||{},km:r.km||[],et:r.etapper||[]}));
 const M=['','januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
-const K=[['Til 35 km',0,35],['35–50 km',35.01,50],['50–90 km',50.01,90],['Over 90 km',90.01,999]];
+const K=[['Under 10 km',0,9.99],['10–18 km',10,18.99],['19–25 km',19,25],['25–50 km',25.01,50],['Maraton',42,42.5],['50–90 km',50.01,90],['Over 90 km',90.01,999]];
+const TY={backyard:'Backyard',runde:'Rundeløp',karusell:'Karusell',hinder:'Hinderløp'},NO=r=>r.land==='Norge';
 const AAR=[...new Set(D.map(r=>r.aar))].sort(),fl=AAR.length>1;
 const $=i=>document.getElementById(i),no=n=>String(n).replace('.',',');
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const blank=()=>({q:'',m:[],k:[],aar:'',omrade:'',land:'',fly:'',reise:'',tak:'',rom:'2',netter:'3',sort:'dato',mine:false,sikker:false,etappe:false,ledig:false});
-let S={...blank(),...load('alpe27-filter',{})},fav=new Set(load('alpe27-mine',[]).filter(n=>D.some(r=>r.navn===n)));
-const flys=r=>r.fly.split(' / ');
+const blank=()=>({q:'',m:[],k:[],u:'',type:'',fylke:'',aar:'',omrade:'',land:'',fly:'',reise:'',tak:'',rom:'2',netter:'3',sort:'dato',mine:false,sikker:false,etappe:false,ledig:false});
+let S={...blank(),...load('lop27-filter',{})},fav=new Set(load('alpe27-mine',[]).filter(n=>D.some(r=>r.navn===n)));
+const flys=r=>r.fly?r.fly.split(' / '):[];
 // Påmelding: [tekst, symbol]. Åpne statuser eldre enn 30 dager vises som «Trolig»
 const PL={ledig:['Ledig plass','✓'],faa:['Få plasser igjen','!'],delvis:['Noen distanser fulle','½'],fullt:['Fullt','✕'],stengt:['Påmelding stengt','✕'],kommer:['Påmelding ikke åpnet','…'],ukjent:['Ledig plass ukjent','?']};
 const plass=r=>{const p=r.plass||{},st=PL[p.status]?p.status:'ukjent',gml=p.dato&&Date.now()-Date.parse(p.dato)>2592e6&&['ledig','faa','delvis'].includes(st);
@@ -182,14 +191,15 @@ const uniq=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,'nb'));
 const opt=(id,vs)=>$(id).insertAdjacentHTML('beforeend',vs.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join(''));
 opt('omrade',uniq(D.map(r=>r.omrade||'Annet')).map(v=>[v,v]));
 opt('land',uniq(D.flatMap(r=>r.land.split('/'))).map(v=>[v,v]));
+opt('fylke',uniq(D.filter(r=>r.fylke).map(r=>r.fylke)).map(v=>[v,v]));
 opt('fly',uniq(D.flatMap(flys)).map(v=>[v,v]));
 opt('reise',[['kmin-60','Kollektiv under 1 t'],['kmin-120','Kollektiv under 2 t'],['kmin-180','Kollektiv under 3 t'],['bmin-60','Bil under 1 t'],['bmin-120','Bil under 2 t']]);
 const ms=D.map(r=>r.m),MS=[];for(let m=Math.min(...ms);m<=Math.max(...ms);m++)MS.push(m);
 const ant=m=>D.filter(r=>r.m===m).length,top=Math.max(...MS.map(ant));
 $('peaks').style.gridTemplateColumns=`repeat(${MS.length},1fr)`;
 $('aarstall').textContent=fl?AAR[0]+'–'+AAR.at(-1):AAR[0]||'';$('aarfelt').hidden=!fl;opt('aar',AAR.map(v=>[v,v]));if(!fl)S.aar='';
-$('tot').textContent=`${D.length} terrengløp fra 20 km og oppover, ${D.filter(r=>r.et.length).length} av dem som etappeløp over flere dager.`;
-$('kjort').textContent=data.sistKjort?`Opplysningene ble sist sjekket mot arrangørenes sider ${data.sistKjort}.`:'Opplysningene er ikke sjekket automatisk mot arrangørenes sider ennå.';
+$('tot').textContent=`${D.length} løp: ${D.filter(NO).length} i Norge fra 5 km og oppover, ${D.filter(r=>!NO(r)&&r.underlag==='asfalt').length} asfaltløp og ${D.filter(r=>!NO(r)&&r.underlag!=='asfalt').length} terrengløp i resten av Europa.`;
+$('kjort').textContent=data.sistKjort?`Sist oppdatert ${data.sistKjort}. Hvert løp viser om det er sjekket mot arrangørens side.`:'Opplysningene er ikke sjekket automatisk mot arrangørenes sider ennå.';
 if(data.avlyst?.length){$('avlyst').hidden=false;$('avlyst').textContent='Avlyst og fjernet fra listen: '+data.avlyst.map(x=>`${x.navn} (${x.dato})`).join(', ')+'.'}
 $('peaks').innerHTML=MS.map(m=>`<button data-m="${m}" aria-label="${cap(M[m])}, ${ant(m)} løp"><b>${ant(m)}</b><i style="height:${18+ant(m)/top*46}%"></i><span>${['','Jan','Feb','Mar','Apr','Mai','Juni','Juli','Aug','Sep','Okt','Nov','Des'][m]}</span></button>`).join('');
 $('dist').innerHTML=K.map((k,i)=>`<button class="chip" data-k="${i}">${k[0]}</button>`).join('');
@@ -198,22 +208,26 @@ const dato=r=>datoUten(r)+(fl&&r.aar!==AAR[0]?' '+r.aar:'');
 const datoUten=r=>r.a?(r.m2!==r.m?`${r.a}. ${M[r.m]}–${r.b}. ${M[r.m2]}`:r.a===r.b?`${r.a}. ${M[r.m]}`:`${r.a}.–${r.b}. ${M[r.m]}`):cap(M[r.m]);
 const wd=(r,d,m=r.m)=>['søn','man','tir','ons','tor','fre','lør'][new Date(r.aar,m-1,d).getDay()];
 const ok=r=>{
- const h=[r.navn,r.land,r.start,r.mal,r.fly,M[r.m],r.merk,r.et.length?'etappeløp':''].join(' ').toLowerCase();
+ const h=[r.navn,r.land,r.start,r.mal,r.fly,M[r.m],r.merk,r.et.length?'etappeløp':'',r.fylke,r.dekke,TY[r.type],r.type==='backyard'?'bakgård frontyard':''].join(' ').toLowerCase();
  if(!S.q.toLowerCase().split(/\s+/).every(x=>h.includes(x)))return false;
  if(S.m.length&&!S.m.includes(r.m))return false;
  if(S.k.length&&!r.km.some(inK)&&!r.et.some(e=>e.km&&inK(e.km)))return false;
+ if(S.u&&r.underlag!==S.u)return false;
+ if(S.type&&(S.type==='etappe'?!r.et.length:S.type==='vanlig'?r.type||r.et.length&&!r.km.length:r.type!==S.type))return false;
+ if(S.fylke&&r.fylke!==S.fylke)return false;
  if(S.aar&&r.aar!==+S.aar)return false;
  if(S.omrade&&(r.omrade||'Annet')!==S.omrade)return false;
  if(S.land&&!r.land.split('/').includes(S.land))return false;
  if(S.fly&&!flys(r).includes(S.fly))return false;
  if(S.reise){const[f,n]=S.reise.split('-');if(r[f]==null||r[f]>=+n)return false}
- if(S.tak&&kost(r).midt>=+S.tak)return false;
+ if(S.tak&&(NO(r)||kost(r).midt>=+S.tak))return false;
  return!(S.mine&&!fav.has(r.navn))&&!(S.sikker&&!r.a)&&!(S.etappe&&!r.et.length)&&!(S.ledig&&!plass(r).ledig);
 };
 const byDate=(a,b)=>a.aar-b.aar||a.m-b.m||(a.a||99)-(b.a||99)||a.navn.localeCompare(b.navn,'nb');
 const VAL={EUR:'€',GBP:'£',NOK:'kr'};
-const pris=r=>{const p=r.pris;if(!p||typeof p.fra!=='number')return'';return`${no(p.fra)}${p.til>p.fra?'–'+no(p.til):''} ${VAL[p.valuta]||p.valuta}${p.enhet?' '+p.enhet:''}`};
+const pris=r=>{const p=r.pris;if(!p||typeof p.fra!=='number')return'';return`${p.minst?'fra ':''}${no(p.fra)}${p.til>p.fra?'–'+no(p.til):''} ${VAL[p.valuta]||p.valuta}${p.enhet?' '+p.enhet:''}`};
 // Flysøk Oslo tur-retur: ut dagen før første løpsdag, hjem dagen etter siste
+const kmin=r=>Math.min(r.runde||1e4,...r.km,...r.et.map(e=>e.km||1e4)),kmax=r=>Math.max(0,...r.km,...r.et.map(e=>e.km||0));
 const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
 const flyvei=r=>{const ko=[...String(r.fly).matchAll(/([^/(]+)\(([A-Z]{3})\)/g)].map(m=>[m[1].trim(),m[2]]).filter(x=>!['OSL','TRF'].includes(x[1]));
  if(!ko.length)return{t:'Løpet ligger nær Oslo eller Torp lufthavn'};
@@ -241,41 +255,47 @@ const spenn=([a,b])=>rund(a)===rund(b)?kr(a):`${rund(a).toLocaleString('nb-NO')}
 const kostTekst=r=>{const k=kost(r);return`${k.lav.toLocaleString('nb-NO')}–${k.hoy.toLocaleString('nb-NO')} kr`};
 const kostDel=r=>{const k=kost(r);return`${k.fly?`Fly ${kr(k.fly)}. `:''}${S.rom==='1'?'Eget rom':'Halvt dobbeltrom'}, ${k.n1===k.n2?k.n1:k.n1+'–'+k.n2} netter: ${spenn(k.rom)}. Mat: ${spenn(k.mat)}. Lokal transport: ${kr(k.tr)}. Startavgift: ${spenn(k.a)}${k.kjent?'':' (anslag)'}. ${k.fly?'Spennet over tar høyde for at prisene varierer':'Bor du i nærheten, kan du trekke fra overnattingen'}`};
 const row=r=>`<article class="r" id="lop-${D.indexOf(r)}"><div class="when"><div class="day">${dato(r)}</div>${r.a?`<div class="wd">${r.a===r.b&&r.m===r.m2?wd(r,r.a):wd(r,r.a)+'–'+wd(r,r.b,r.m2)}</div>`:`<div class="un">${U}</div>`}</div>
-<div><h3>${esc(r.navn)}${r.lagtTil&&Date.now()-Date.parse(r.lagtTil)<12096e5?' <mark>Ny</mark>':''}</h3><p>${esc(r.start===r.mal?r.start:r.start+' til '+r.mal)}, ${esc(r.land)}</p>
+<div><h3>${esc(r.navn)}${r.lagtTil&&r.lagtTil>'2026-12-26'&&Date.now()-Date.parse(r.lagtTil)<12096e5?' <mark>Ny</mark>':''}</h3><p><span class="ty"><i class="mk${r.underlag==='asfalt'?' a':''}"></i>${esc(r.dekke||'Terreng')}${TY[r.type]?', '+TY[r.type].toLowerCase():''}</span>${esc(r.start===r.mal?r.start:r.start+' til '+r.mal)}${r.fylke&&r.fylke!==r.start?', '+esc(r.fylke):NO(r)?'':', '+esc(r.land)}</p>
 <div class="pl ${plass(r).st}"><i aria-hidden="true">${plass(r).s}</i>${plass(r).t}</div>
-<div class="kost">Anslått tur <b>${kostTekst(r)}</b></div>
-${pris(r)||flyvei(r).l?`<div class="pr">${pris(r)?`<span>Startavgift ${esc(pris(r))}</span>`:''}${flyvei(r).l?flylenke(flyvei(r),true):''}</div>`:''}
-<ul class="km">${r.km.map(n=>`<li class="${inK(n)?'hit':''}">${esc(no(n))} km${r.hm[n]?` <small>${esc(r.hm[n])} hm</small>`:''}</li>`).join('')}</ul>
-${r.et.length?`<ul class="et">${r.et.map(e=>`<li class="${e.km&&inK(e.km)?'hit':''}"><b>${esc(e.antall)} etapper</b>${e.km?`, ${esc(no(e.km))} km totalt`:', lengde ikke oppgitt'}${e.hm?`, ${esc(e.hm)} hm`:''}${e.navn?` <small>${esc(e.navn)}</small>`:''}</li>`).join('')}</ul>`:''}${r.km.length||r.et.length?'':'<p>Distanser ikke lagt inn ennå</p>'}
-<details><summary>Reise og detaljer</summary><dl>${r.plass?`<dt>Påmelding</dt><dd>${esc(r.plass.tekst||plass(r).t)}${r.plass.dato?` (sjekket ${esc(isoDato(r.plass.dato))})`:''}</dd>`:''}<dt>Anslått tur</dt><dd>${kostDel(r)}</dd>${r.pris?`<dt>Startavgift</dt><dd>${esc(r.pris.tekst)}${r.pris.dato?` (sjekket ${esc(isoDato(r.pris.dato))})`:''}</dd>`:''}<dt>Fly fra Oslo</dt><dd>${(f=>f.l?`${flylenke(f)}, ${esc(f.d)}. Åpner prissøk hos Kayak`:f.t)(flyvei(r))}</dd><dt>Flyplass</dt><dd>${esc(r.fly)}</dd><dt>Kollektivt</dt><dd>${esc(r.koll)}</dd><dt>Leiebil</dt><dd>${esc(r.bil)}</dd><dt>Varighet</dt><dd>${r.et.length?'Etappeløp over '+esc(uniq(r.et.map(e=>String(e.antall))).join(' eller '))+' dager'+(r.km.length?'. Enkeltdistanser kan også løpes':''):r.dager>1?'Sammenhengende løp. De lengste distansene kan gå over 2 dager':'1 konkurransedag'}</dd>${r.merk?`<dt>Merk</dt><dd>${esc(r.merk)}</dd>`:''}<dt>Sjekket</dt><dd>${r.sjekket?'Mot arrangørens side '+esc(r.sjekket):'Ikke sjekket mot arrangørens side ennå'}</dd></dl><a class="site" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${/sidespor|gotrail|ahotu|langelop/.test(r.url)?'Side med løpsinfo':'Arrangørens nettside'}</a></details></div>
+${NO(r)?'':`<div class="kost">Anslått tur <b>${kostTekst(r)}</b></div>`}
+${pris(r)||r.fly&&flyvei(r).l?`<div class="pr">${pris(r)?`<span>Startavgift ${esc(pris(r))}</span>`:''}${r.fly&&flyvei(r).l?flylenke(flyvei(r),true):''}</div>`:''}
+<ul class="km">${r.runde?`<li>${esc(no(r.runde))} km <small>per runde</small></li>`:''}${r.km.map(n=>`<li class="${inK(n)?'hit':''}">${esc(no(n))} km${r.type==='backyard'?' <small>oppgitt lengde</small>':''}${r.hm[n]?` <small>${esc(r.hm[n])} hm</small>`:''}</li>`).join('')}</ul>
+${r.et.length?`<ul class="et">${r.et.map(e=>`<li class="${e.km&&inK(e.km)?'hit':''}"><b>${esc(e.antall)} etapper</b>${e.km?`, ${esc(no(e.km))} km totalt`:', lengde ikke oppgitt'}${e.hm?`, ${esc(e.hm)} hm`:''}${e.navn?` <small>${esc(e.navn)}</small>`:''}</li>`).join('')}</ul>`:''}${r.km.length||r.et.length||r.runde?'':'<p>Distanser ikke lagt inn ennå</p>'}
+<details><summary>Reise og detaljer</summary><dl>${r.plass?`<dt>Påmelding</dt><dd>${esc(r.plass.tekst||plass(r).t)}${r.plass.dato?` (sjekket ${esc(isoDato(r.plass.dato))})`:''}</dd>`:''}${NO(r)?'':`<dt>Anslått tur</dt><dd>${kostDel(r)}</dd>`}${r.pris?`<dt>Startavgift</dt><dd>${esc(r.pris.tekst)}${r.pris.dato?` (sjekket ${esc(isoDato(r.pris.dato))})`:''}</dd>`:''}${r.fly?`<dt>Fly fra Oslo</dt><dd>${(f=>f.l?`${flylenke(f)}, ${esc(f.d)}. Åpner prissøk hos Kayak`:f.t)(flyvei(r))}</dd><dt>Flyplass</dt><dd>${esc(r.fly)}</dd><dt>Kollektivt</dt><dd>${esc(r.koll)}</dd><dt>Leiebil</dt><dd>${esc(r.bil)}</dd>`:''}<dt>Varighet</dt><dd>${r.et.length?'Etappeløp over '+esc(uniq(r.et.map(e=>String(e.antall))).join(' eller '))+' dager'+(r.km.length?'. Enkeltdistanser kan også løpes':''):r.type==='karusell'?'Flere løp gjennom sesongen, se datoene under Merk':r.type==='backyard'?'Du løper en ny runde til du gir deg eller tiden er ute':r.dager>1?'Sammenhengende løp. De lengste distansene kan gå over 2 dager':'1 konkurransedag'}</dd>${r.merk?`<dt>Merk</dt><dd>${esc(r.merk)}</dd>`:''}<dt>Sjekket</dt><dd>${r.sjekket?'Mot arrangørens side '+esc(r.sjekket):'Ikke sjekket mot arrangørens side ennå'}</dd></dl><a class="site" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${/terminlista\.kondis/.test(r.url)?'Kondis’ terminliste':/racetracker|aettevents|sidespor|gotrail|ahotu|langelop|aims-world|norskekal|running\.life|bigsbackyard|lopskalender|marathonjournal|timeoutdoors/.test(r.url)?'Side med løpsinfo':'Arrangørens nettside'}</a>${/kondis|aims-world|norskekal|running\.life|bigsbackyard|lopskalender|marathonjournal|timeoutdoors/.test(r.url)?` <a class="site" style="margin-left:18px" href="https://www.google.com/search?q=${encodeURIComponent(r.navn+' '+r.aar+(NO(r)?' påmelding':''))}" target="_blank" rel="noopener noreferrer">Søk opp arrangøren</a>`:''}</details></div>
 <button class="star" data-n="${esc(r.navn)}" aria-pressed="${fav.has(r.navn)}" aria-label="Merk ${esc(r.navn)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></article>`;
-let pollFav=()=>{},kartNy=()=>{};
+let siste=[],pollFav=()=>{},kartNy=()=>{};
 const favs=()=>{pollFav();$('mine').textContent=`Mine løp (${fav.size})`;$('copy').hidden=!fav.size};
-const draw=()=>{
- save('alpe27-filter',S);
- const rs=D.filter(ok).sort(S.sort==='navn'?(a,b)=>a.navn.localeCompare(b.navn,'nb'):S.sort==='koll'?(a,b)=>(a.kmin??1e6)-(b.kmin??1e6)||byDate(a,b):S.sort==='pris'?(a,b)=>kost(a).midt-kost(b).midt||byDate(a,b):S.sort==='bil'?(a,b)=>(a.bmin??1e6)-(b.bmin??1e6)||byDate(a,b):byDate);
+let grense=60;
+const draw=behold=>{
+ if(behold!==true)grense=60;
+ save('lop27-filter',S);
+ const rs=D.filter(ok).sort(S.sort==='navn'?(a,b)=>a.navn.localeCompare(b.navn,'nb'):S.sort==='koll'?(a,b)=>(a.kmin??1e6)-(b.kmin??1e6)||byDate(a,b):S.sort==='kort'?(a,b)=>kmin(a)-kmin(b)||byDate(a,b):S.sort==='lang'?(a,b)=>kmax(b)-kmax(a)||byDate(a,b):S.sort==='sted'?(a,b)=>a.land.localeCompare(b.land,'nb')||(a.fylke||'').localeCompare(b.fylke||'','nb')||a.start.localeCompare(b.start,'nb')||byDate(a,b):S.sort==='pris'?(a,b)=>NO(a)-NO(b)||kost(a).midt-kost(b).midt||byDate(a,b):S.sort==='bil'?(a,b)=>(a.bmin??1e6)-(b.bmin??1e6)||byDate(a,b):byDate);
  let p=0;kartNy(rs);
- $('list').innerHTML=rs.map(r=>(S.sort==='dato'&&r.aar*100+r.m!==p?(p=r.aar*100+r.m,`<h2>${cap(M[r.m])}${fl?' '+r.aar:''}</h2>`):'')+row(r)).join('');
+ $('list').innerHTML=rs.slice(0,grense).map(r=>(S.sort==='dato'&&r.aar*100+r.m!==p?(p=r.aar*100+r.m,`<h2>${cap(M[r.m])}${fl?' '+r.aar:''}</h2>`):'')+row(r)).join('');
  $('empty').hidden=rs.length>0;
+ const rest=rs.length-grense;$('mer').hidden=rest<=0;$('mer').textContent=`Vis ${Math.min(rest,60)} løp til (${rest} igjen)`;siste=rs;
+ $('fylkefelt').hidden=!(!S.land||S.land==='Norge');document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',S.u===b.dataset.u));
  $('empty').textContent=S.mine&&!fav.size?'Du har ikke merket noen løp ennå. Trykk på stjernen ved et løp for å samle det her.':'Ingen løp passer med disse valgene. Fjern et filter, eller trykk «Nullstill».';
  $('count').textContent=rs.length===D.length?`Alle ${D.length} løp`:`${rs.length} av ${D.length} løp`;
  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',S.m.includes(+b.dataset.m)));
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S.k.includes(+b.dataset.k)));
  for(const i of['mine','sikker','etappe','ledig'])$(i).setAttribute('aria-pressed',S[i]);
- for(const i of['q','aar','omrade','land','fly','reise','tak','rom','netter','sort'])if($(i).value!==S[i])$(i).value=S[i];
+ for(const i of['q','aar','type','omrade','land','fylke','fly','reise','tak','rom','netter','sort'])if($(i).value!==S[i])$(i).value=S[i];
  $('reset').hidden=JSON.stringify(S)===JSON.stringify(blank());
  favs();
 };
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
-for(const i of['q','aar','omrade','land','fly','reise','tak','rom','netter','sort'])$(i).addEventListener('input',e=>{S[i]=e.target.value;draw()});
+for(const i of['q','aar','type','omrade','land','fylke','fly','reise','tak','rom','netter','sort'])$(i).addEventListener('input',e=>{S[i]=e.target.value;if(i==='land'&&S.land&&S.land!=='Norge')S.fylke='';draw()});
 $('peaks').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.m=tog(S.m,+b.dataset.m);draw()}});
+document.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>{S.u=S.u===b.dataset.u?'':b.dataset.u;draw()}));
+$('mer').addEventListener('click',()=>{const n=grense;grense+=60;draw(true);$('list').querySelectorAll('.r')[n]?.querySelector('.star').focus({preventScroll:true})});
 $('dist').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){S.k=tog(S.k,+b.dataset.k);draw()}});
 for(const i of['mine','sikker','etappe','ledig'])$(i).addEventListener('click',()=>{S[i]=!S[i];draw()});
 $('reset').addEventListener('click',()=>{S=blank();draw()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const n=b.dataset.n;
  fav.has(n)?fav.delete(n):fav.add(n);save('alpe27-mine',[...fav]);b.setAttribute('aria-pressed',fav.has(n));$('ct').hidden=true;S.mine?draw():favs()});
 $('copy').addEventListener('click',async()=>{
- const t='Mine terrengløp\n\n'+D.filter(r=>fav.has(r.navn)).sort(byDate).map(r=>`${r.navn}, ${r.start}\n${dato(r)}${r.a?'':' ('+U.toLowerCase()+')'}: ${r.km.map(no).join(' / ')} km\n${r.url}`).join('\n\n');
+ const t='Mine løp\n\n'+D.filter(r=>fav.has(r.navn)).sort(byDate).map(r=>`${r.navn}, ${r.start}\n${dato(r)}${r.a?'':' ('+U.toLowerCase()+')'}: ${r.km.length?r.km.map(no).join(' / ')+' km':r.runde?no(r.runde)+' km per runde':''}\n${r.url}`).join('\n\n');
  try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopiert';setTimeout(()=>$('copy').textContent='Kopier mine løp',1800)}
  catch{$('ct').value=t;$('ct').hidden=false;$('ct').focus();$('ct').select()}
 });
@@ -287,6 +307,7 @@ const NAVN=[['Norge',61.2,9],['Sverige',62.5,16],['Finland',63.5,26.5],['Danmark
 let flate=null,V={x:200,y:-1300,k:.25},kfit=.25,vis=[],nokkel='',valgt='',W=0,H=0,plan=0;
 const pt=()=>vis.filter(r=>r.pos).map(r=>({r,x:px(r.pos[1]),y:py(r.pos[0])}));
 const tilpass=ps=>{
+ if(ps.length>100)ps=ps.filter(p=>p.r.pos[0]<72&&p.r.pos[1]>-12);
  if(!ps.length||!W)return;const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),e=Math.max(...ys);
  V={x:(a+b)/2,y:(c+e)/2,k:Math.min(6,(W-90)/Math.max(b-a,1),(H-90)/Math.max(e-c,1))};kfit=V.k};
 const be=()=>{if(!plan)plan=requestAnimationFrame(tegn)};
@@ -296,7 +317,7 @@ const tegn=()=>{
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
  if(flate){const k=V.k*dp;g.setTransform(k,0,0,k,cv.width/2-V.x*k,cv.height/2-V.y*k);g.fillStyle=f.color;g.fill(flate,'evenodd');g.strokeStyle=f.caretColor;g.lineWidth=1/V.k;g.lineJoin='round';g.stroke(flate)}
  g.setTransform(dp,0,0,dp,0,0);
- if(V.k>.3){g.fillStyle=f.textDecorationColor;g.font='500 13px Barlow, sans-serif';g.textAlign='center';for(const[n,la,lo]of NAVN){const x=(px(lo)-V.x)*V.k+W/2,y=(py(la)-V.y)*V.k+H/2;if(x>20&&x<W-20&&y>14&&y<H-14)g.fillText(n,x,y)}}
+ if(V.k>.55){g.fillStyle=f.textDecorationColor;g.font='500 13px Barlow, sans-serif';g.textAlign='center';for(const[n,la,lo]of NAVN){const x=(px(lo)-V.x)*V.k+W/2,y=(py(la)-V.y)*V.k+H/2;if(x>20&&x<W-20&&y>14&&y<H-14)g.fillText(n,x,y)}}
  // Slå sammen markører som ligger tett
  const gr=[];for(const p of pt()){const x=(p.x-V.x)*V.k+W/2,y=(p.y-V.y)*V.k+H/2;const h=gr.find(o=>Math.hypot(o.x-x,o.y-y)<34);if(h)h.p.push(p);else gr.push({x,y,p:[p]})}
  const inne=gr.filter(o=>o.x>-20&&o.x<W+20&&o.y>-20&&o.y<H+20),lapp=inne.length<=14;
@@ -307,11 +328,12 @@ const tegn=()=>{
   if(R[0]>2&&R[2]<W-(R[1]<165?62:2)&&R[3]<H&&!tatt.some(q=>R[0]<q[2]&&R[2]>q[0]&&R[1]<q[3]&&R[3]>q[1])){o.vis=true;tatt.push(R)}}
  const fok=document.activeElement?.dataset?.g;
  lag.innerHTML=inne.map(o=>{const n=o.p.map(p=>D.indexOf(p.r)).join(','),et=o.navn;
-  return`<button class="m${o.p.length>1?' f':''}" data-g="${n}" aria-pressed="${n===valgt}" style="left:${o.x.toFixed(1)}px;top:${o.y.toFixed(1)}px" aria-label="${o.p.length>1?esc(o.p.length+' løp'+(et?' i '+et:'')):esc(o.p[0].r.navn+', '+et)}"><b>${o.p.length>1?o.p.length:''}</b>${o.vis?`<span>${esc(et)}</span>`:''}</button>`}).join('');
+  const as=o.p.filter(p=>p.r.underlag==='asfalt').length,ul=as===o.p.length?' a':as?' b':'';
+  return`<button class="m${o.p.length>1?' f':''}${ul}" data-g="${n}" aria-pressed="${n===valgt}" style="--d:${(as/o.p.length*100).toFixed(0)}%;left:${o.x.toFixed(1)}px;top:${o.y.toFixed(1)}px" aria-label="${o.p.length>1?esc(o.p.length+' løp'+(et?' i '+et:'')+(as&&as<o.p.length?`, ${as} på asfalt`:as?', asfalt':', terreng')):esc(o.p[0].r.navn+', '+et+(as?', asfalt':', terreng'))}"><b>${o.p.length>1?o.p.length:''}</b>${o.vis?`<span>${esc(et)}</span>`:''}</button>`}).join('');
  if(fok)lag.querySelector(`[data-g="${fok}"]`)?.focus({preventScroll:true});
  boks.style.touchAction=V.k>kfit*1.1?'none':'pan-y';
 };
-const panel=ix=>{$('kv').innerHTML=ix.map(i=>D[i]).sort(byDate).map(r=>`<li><div><b>${esc(r.navn)}</b><p>${dato(r)}, ${esc(r.start)}${r.posCa?' (omtrentlig plassering)':''}. ${plass(r).t}${pris(r)?'. Startavgift '+esc(pris(r)):''}</p></div><button class="chip" data-til="${D.indexOf(r)}">Vis i listen</button></li>`).join('')};
+const panel=ix=>{$('kv').innerHTML=ix.map(i=>D[i]).sort(byDate).map(r=>`<li><div><i class="mk${r.underlag==='asfalt'?' a':''}"></i> <b>${esc(r.navn)}</b><p>${dato(r)}, ${esc(r.start)}${r.posCa?' (omtrentlig plassering)':''}. ${plass(r).t}${pris(r)?'. Startavgift '+esc(pris(r)):''}</p></div><button class="chip" data-til="${D.indexOf(r)}">Vis i listen</button></li>`).join('')};
 const zoom=(f,x=W/2,y=H/2)=>{const k=Math.max(.12,Math.min(12,V.k*f)),ux=(x-W/2)/V.k+V.x,uy=(y-H/2)/V.k+V.y;V={x:ux-(x-W/2)/k,y:uy-(y-H/2)/k,k};be()};
 kartNy=rs=>{const n=rs.map(r=>D.indexOf(r)).sort((a,b)=>a-b).join();if(n===nokkel)return;nokkel=n;vis=rs;valgt='';$('kv').innerHTML='';
  const uten=rs.filter(r=>!r.pos).length;$('kn').textContent=rs.length?'Trykk på en markør for å se løpet. Tall viser flere løp tett sammen.'+(uten?` ${uten} løp uten kjent startsted vises ikke i kartet.`:''):'';tilpass(pt());be()};
@@ -320,7 +342,7 @@ lag.addEventListener('click',e=>{const b=e.target.closest('.m');if(!b||dratt)ret
  if(ps.length>1&&Math.hypot(br,ho)*12>30&&V.k<11){const g=kfit;tilpass(ps);V.k=Math.min(12,Math.max(V.k,1));kfit=g;valgt='';$('kv').innerHTML=''}
  else{valgt=b.dataset.g;panel(ix)}
  be()});
-$('kv').addEventListener('click',e=>{const b=e.target.closest('[data-til]');if(!b)return;const a=$('lop-'+b.dataset.til);if(a){a.querySelector('details').open=true;a.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+$('kv').addEventListener('click',e=>{const b=e.target.closest('[data-til]');if(!b)return;const nr=siste.indexOf(D[+b.dataset.til]);if(nr>=grense){grense=nr+20;draw(true)}const a=$('lop-'+b.dataset.til);if(a){a.querySelector('details').open=true;a.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
 const F=new Map();let dratt=false,sum=0;
 boks.addEventListener('pointerdown',e=>{if(e.target.closest('.z'))return;if(!F.size){dratt=false;sum=0}F.set(e.pointerId,[e.clientX,e.clientY])});
 addEventListener('pointermove',e=>{const o=F.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],R=boks.getBoundingClientRect();
