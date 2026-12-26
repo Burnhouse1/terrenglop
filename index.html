@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Løp i Europa 2027</title>
-<meta name="description" content="App for å finne løp i 2027: norske løp fra 5 km på asfalt og i terreng, backyard ultra, asfaltløp fra 19 km og terrengløp fra 20 km i resten av Europa. Filtrer på underlag, type løp, distanse, måned, land, fylke, flyplass og reisetid, se priser og startsteder på et kart og om det er ledig plass, merk favoritter og stem på løp sammen med venner. Gul som et fjellskilt, med fjelltopper som viser antall løp per måned. Ligner en løpskalender eller terminliste for halvmaraton, maraton og ultraløp.">
+<meta name="description" content="App for å finne løp i 2027: norske løp fra 10 km på asfalt og i terreng, backyard ultra, asfaltløp fra 19 km og terrengløp fra 20 km i resten av Europa. Filtrer på underlag, type løp, distanse, måned, land, fylke, flyplass og reisetid, se priser og startsteder på et kart og om det er ledig plass, merk favoritter og stem på løp sammen med venner. Gul som et fjellskilt, med fjelltopper som viser antall løp per måned. Ligner en løpskalender eller terminliste for halvmaraton, maraton og ultraløp.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -160,7 +160,7 @@ footer p{max-width:68ch;margin:0 0 10px}
 <p>Markøren for ledig plass er en pekepinn fra siste sjekk. Plasser kan forsvinne raskt, så sjekk alltid påmeldingen hos arrangøren.</p>
 <p><strong>Anslått tur</strong> vises for løp utenfor Norge og er et grovt overslag per person fra Oslo: fly med håndbagasje, overnatting, mat, lokal transport og startavgift. Overnatting og mat følger landets prisnivå for hotell og servering (Eurostat 2025), med norsk snittpris på hotellrom som utgangspunkt. Flypriser, matbudsjett og ukjente startavgifter er skjønn. Kjente fjellbyer i høysesongen kan koste klart mer. For etappeløp kan overnatting og mat være inkludert i avgiften.</p>
 <p>Startavgifter er fra siste sjekk og kan stige nærmere løpet; gebyrer kan komme i tillegg. Flypriser vises hos Kayak, ut dagen før og hjem dagen etter løpet.</p>
-<p>Norske løp er i hovedsak hentet fra Kondis’ terminliste og norskekalendere.no, asfaltløp i Europa fra løpskalenderen til AIMS, og bakgårdsultra fra backyardultra.no, Backyard Ultra-kalenderen og running.life. Karuseller er slått sammen til én linje, mens rene stafetter, barneløp, løp under 5 km og ukentlige parkrun er utelatt. Datoer hentet fra kalendere er ikke sjekket hos hver arrangør. Reisetider er grove anslag fra flyplassen. Listen dekker ikke alle løp, men utvides jevnlig. Stigning er bare lagt inn der den er bekreftet. Løpene du merker, lagres bare i din egen nettleser.</p></div></footer>
+<p>Norske løp er i hovedsak hentet fra Kondis’ terminliste og norskekalendere.no, asfaltløp i Europa fra løpskalenderen til AIMS, og bakgårdsultra fra backyardultra.no, Backyard Ultra-kalenderen og running.life. Karuseller er slått sammen til én linje, mens rene stafetter, barneløp, løp under 9,9 km og ukentlige parkrun er utelatt. Datoer hentet fra kalendere er ikke sjekket hos hver arrangør. Reisetider er grove anslag fra flyplassen. Listen dekker ikke alle løp, men utvides jevnlig. Stigning er bare lagt inn der den er bekreftet. Løpene du merker, lagres bare i din egen nettleser.</p></div></footer>
 
 <script type="application/json" id="kopi">{"tid":"","stemmer":[]}</script>
 <script>
@@ -171,7 +171,7 @@ const naa=new Date(),rydd=naa>=new Date(2027,2,1);
 const passert=r=>{const m=r.maanedTil||r.maaned,d=r.til||r.fra,y=r.aar||2027;return naa>=(d?new Date(y,m-1,d+1):new Date(y,m,1))};
 const D=data.lop.filter(r=>!(rydd&&passert(r))).map(r=>({aar:2027,merk:'',koll:'',bil:'',fly:'',type:'',dekke:'',underlag:'terreng',...r,m:r.maaned,m2:r.maanedTil||r.maaned,a:r.fra,b:r.til||r.fra,hm:r.hm||{},km:r.km||[],et:r.etapper||[]}));
 const M=['','januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
-const K=[['Under 10 km',0,9.99],['10–18 km',10,18.99],['19–25 km',19,25],['25–50 km',25.01,50],['Maraton',42,42.5],['50–90 km',50.01,90],['Over 90 km',90.01,999]];
+const K=[['10–18 km',9.9,18.99],['19–25 km',19,25],['25–50 km',25.01,50],['Maraton',42,42.5],['50–90 km',50.01,90],['Over 90 km',90.01,999]];
 const TY={backyard:'Backyard',runde:'Rundeløp',karusell:'Karusell',hinder:'Hinderløp'},NO=r=>r.land==='Norge';
 const AAR=[...new Set(D.map(r=>r.aar))].sort(),fl=AAR.length>1;
 const $=i=>document.getElementById(i),no=n=>String(n).replace('.',',');
@@ -180,7 +180,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const blank=()=>({q:'',m:[],k:[],u:'',type:'',fylke:'',aar:'',omrade:'',land:'',fly:'',reise:'',tak:'',rom:'2',netter:'3',sort:'dato',mine:false,sikker:false,etappe:false,ledig:false});
-let S={...blank(),...load('lop27-filter',{})},fav=new Set(load('alpe27-mine',[]).filter(n=>D.some(r=>r.navn===n)));
+let S={...blank(),...load('lop27b-filter',{})},fav=new Set(load('alpe27-mine',[]).filter(n=>D.some(r=>r.navn===n)));
 const flys=r=>r.fly?r.fly.split(' / '):[];
 // Påmelding: [tekst, symbol]. Åpne statuser eldre enn 30 dager vises som «Trolig»
 const PL={ledig:['Ledig plass','✓'],faa:['Få plasser igjen','!'],delvis:['Noen distanser fulle','½'],fullt:['Fullt','✕'],stengt:['Påmelding stengt','✕'],kommer:['Påmelding ikke åpnet','…'],ukjent:['Ledig plass ukjent','?']};
@@ -198,7 +198,7 @@ const ms=D.map(r=>r.m),MS=[];for(let m=Math.min(...ms);m<=Math.max(...ms);m++)MS
 const ant=m=>D.filter(r=>r.m===m).length,top=Math.max(...MS.map(ant));
 $('peaks').style.gridTemplateColumns=`repeat(${MS.length},1fr)`;
 $('aarstall').textContent=fl?AAR[0]+'–'+AAR.at(-1):AAR[0]||'';$('aarfelt').hidden=!fl;opt('aar',AAR.map(v=>[v,v]));if(!fl)S.aar='';
-$('tot').textContent=`${D.length} løp: ${D.filter(NO).length} i Norge fra 5 km og oppover, ${D.filter(r=>!NO(r)&&r.underlag==='asfalt').length} asfaltløp og ${D.filter(r=>!NO(r)&&r.underlag!=='asfalt').length} terrengløp i resten av Europa.`;
+$('tot').textContent=`${D.length} løp: ${D.filter(NO).length} i Norge fra 10 km og oppover, ${D.filter(r=>!NO(r)&&r.underlag==='asfalt').length} asfaltløp og ${D.filter(r=>!NO(r)&&r.underlag!=='asfalt').length} terrengløp i resten av Europa.`;
 $('kjort').textContent=data.sistKjort?`Sist oppdatert ${data.sistKjort}. Hvert løp viser om det er sjekket mot arrangørens side.`:'Opplysningene er ikke sjekket automatisk mot arrangørenes sider ennå.';
 if(data.avlyst?.length){$('avlyst').hidden=false;$('avlyst').textContent='Avlyst og fjernet fra listen: '+data.avlyst.map(x=>`${x.navn} (${x.dato})`).join(', ')+'.'}
 $('peaks').innerHTML=MS.map(m=>`<button data-m="${m}" aria-label="${cap(M[m])}, ${ant(m)} løp"><b>${ant(m)}</b><i style="height:${18+ant(m)/top*46}%"></i><span>${['','Jan','Feb','Mar','Apr','Mai','Juni','Juli','Aug','Sep','Okt','Nov','Des'][m]}</span></button>`).join('');
@@ -268,7 +268,7 @@ const favs=()=>{pollFav();$('mine').textContent=`Mine løp (${fav.size})`;$('cop
 let grense=60;
 const draw=behold=>{
  if(behold!==true)grense=60;
- save('lop27-filter',S);
+ save('lop27b-filter',S);
  const rs=D.filter(ok).sort(S.sort==='navn'?(a,b)=>a.navn.localeCompare(b.navn,'nb'):S.sort==='koll'?(a,b)=>(a.kmin??1e6)-(b.kmin??1e6)||byDate(a,b):S.sort==='kort'?(a,b)=>kmin(a)-kmin(b)||byDate(a,b):S.sort==='lang'?(a,b)=>kmax(b)-kmax(a)||byDate(a,b):S.sort==='sted'?(a,b)=>a.land.localeCompare(b.land,'nb')||(a.fylke||'').localeCompare(b.fylke||'','nb')||a.start.localeCompare(b.start,'nb')||byDate(a,b):S.sort==='pris'?(a,b)=>NO(a)-NO(b)||kost(a).midt-kost(b).midt||byDate(a,b):S.sort==='bil'?(a,b)=>(a.bmin??1e6)-(b.bmin??1e6)||byDate(a,b):byDate);
  let p=0;kartNy(rs);
  $('list').innerHTML=rs.slice(0,grense).map(r=>(S.sort==='dato'&&r.aar*100+r.m!==p?(p=r.aar*100+r.m,`<h2>${cap(M[r.m])}${fl?' '+r.aar:''}</h2>`):'')+row(r)).join('');
